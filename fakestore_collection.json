@@ -1,0 +1,216 @@
+{
+  "info": {
+    "_postman_id": "f4c8d8c9-1987-48ce-9f82-7ae67e6b6650",
+    "name": "FakeStore API testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "25537288",
+    "_collection_link": "https://go.postman.co/collection/25537288-f4c8d8c9-1987-48ce-9f82-7ae67e6b6650?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "get-all products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"status code is 200\",function(){\r",
+              "    pm.response.to.have.status(200)\r",
+              "});\r",
+              "\r",
+              "pm.test(\"response is an array\",function(){\r",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"product list is not empty\",function(){\r",
+              "    pm.expect(pm.response.json().length).to.be.above(0);\r",
+              "});\r",
+              "\r",
+              "const products = pm.response.json();\r",
+              "pm.environment.set(\"product_id\",products[0].id)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get- single product",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\",function(){\r",
+              "    pm.response.to.have.status(200)\r",
+              "})\r",
+              "\r",
+              "pm.test(\"Response is an object\",function(){\r",
+              "    pm.expect(pm.response.json()).to.be.an(\"object\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"product has required fields\",function(){\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property(\"id\");\r",
+              "    pm.expect(jsonData).to.have.property(\"title\");\r",
+              "    pm.expect(jsonData).to.have.property(\"price\");\r",
+              "})\r",
+              "\r",
+              "pm.test(\"product id matches environment variable\",function(){\r",
+              "    pm.expect(pm.response.json().id)\r",
+              "    .to.eql(Number(pm.environment.get(\"product_id\")));\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/products/{{product_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "{{product_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"status code is 201\",function(){\r",
+              "    pm.response.to.have.status(201);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"response is an object\",function(){\r",
+              "    pm.expect(pm.response.json()).to.be.an(\"object\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"product created successfully\",function(){\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property(\"id\");\r",
+              "    pm.expect(jsonData.title).to.eql(\"test products QA\");\r",
+              "});\r",
+              "\r",
+              "pm.environment.set(\"created_product_id\",pm.response.json().id);\r",
+              "\r",
+              "console.log(\"created ID:\",pm.response.json().id);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"test products QA\",\r\n    \"price\": 999.95,\r\n    \"description\": \"created via postman automation testing\",\r\n    \"image\": \"https://i.pravatar.cc\",\r\n    \"category\": \"electronics\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/products",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\",function(){\r",
+              "    pm.response.to.have.status(200)\r",
+              "})\r",
+              "\r",
+              "pm.test(\"Response contains product id\",function(){\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property(\"id\");\r",
+              "    \r",
+              "})\r",
+              "\r",
+              "pm.test(\"Updated product id matches created product\",function(){\r",
+              "    pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"created_product_id\")));\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"title\": \"updated test products QA\",\r\n    \"price\": 500.95,\r\n    \"description\": \"updated via put request testing\",\r\n    \"image\": \"https://i.pravatar.cc\",\r\n    \"category\": \"electronics\"\r\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/products/{{created_product_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "products",
+            "{{created_product_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
